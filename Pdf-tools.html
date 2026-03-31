@@ -1,0 +1,226 @@
+<div class="pdf-wrapper">
+  <div class="pdf-hero">
+    <div class="pdf-hero-kicker">PDF Intelligence</div>
+    <h2 class="pdf-hero-title">PDF.<br><em>Done Right.</em></h2>
+    <p class="pdf-hero-sub">Merge multiple PDFs, split pages, compress size, or convert images to PDF — entirely in your browser.</p>
+  </div>
+
+  <!-- Tool selector grid -->
+  <div class="pdf-tool-grid">
+    <button class="pdf-tool-btn active" onclick="pdfSwitchTool('merge',this)">
+      <div class="pdf-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M8 6H5a2 2 0 00-2 2v8a2 2 0 002 2h3M16 6h3a2 2 0 012 2v8a2 2 0 01-2 2h-3M12 3v18"/></svg></div>
+      <div class="pdf-tool-name">Merge PDFs</div>
+      <div class="pdf-tool-desc">Combine multiple PDF files into one</div>
+    </button>
+    <button class="pdf-tool-btn" onclick="pdfSwitchTool('split',this)">
+      <div class="pdf-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg></div>
+      <div class="pdf-tool-name">Split PDF</div>
+      <div class="pdf-tool-desc">Extract specific pages or ranges</div>
+    </button>
+    <button class="pdf-tool-btn" onclick="pdfSwitchTool('compress',this)">
+      <div class="pdf-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg></div>
+      <div class="pdf-tool-name">Compress PDF</div>
+      <div class="pdf-tool-desc">Reduce file size keeping quality</div>
+    </button>
+    <button class="pdf-tool-btn" onclick="pdfSwitchTool('img2pdf',this)">
+      <div class="pdf-tool-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+      <div class="pdf-tool-name">Images to PDF</div>
+      <div class="pdf-tool-desc">Convert JPG/PNG images into a PDF</div>
+    </button>
+  </div>
+
+  <!-- Panel -->
+  <div class="pdf-panel">
+    <div class="pdf-panel-header">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <span class="pdf-panel-title" id="pdfPanelTitle">Merge PDFs</span>
+    </div>
+
+    <!-- MERGE -->
+    <div class="pdf-section active" id="pdf-section-merge">
+      <div class="pdf-drop" id="pdfMergeDrop"
+           onclick="document.getElementById('pdfMergeInput').click()"
+           ondragover="pdfDragOver(event,'pdfMergeDrop')"
+           ondragleave="pdfDragLeave(event,'pdfMergeDrop')"
+           ondrop="pdfDropFiles(event,'merge')">
+        <div class="pdf-drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="pdf-drop-text"><strong>Drop PDF files here</strong> or tap to select</div>
+        <div class="pdf-drop-hint">Select 2 or more PDFs — order matters</div>
+      </div>
+      <input type="file" id="pdfMergeInput" accept=".pdf,application/pdf" multiple style="display:none" onchange="pdfAddFiles(event,'merge')">
+      <div class="pdf-file-list" id="pdfMergeList"></div>
+      <div class="pdf-action">
+        <button class="pdf-btn-primary" id="pdfMergeBtn" onclick="pdfMerge()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 6H5a2 2 0 00-2 2v8a2 2 0 002 2h3M16 6h3a2 2 0 012 2v8a2 2 0 01-2 2h-3M12 3v18"/></svg>
+          <span id="pdfMergeBtnText">Merge PDFs</span>
+        </button>
+        <button class="pdf-btn-secondary" onclick="pdfClearFiles('merge')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+      <div class="pdf-result" id="pdfMergeResult">
+        <div class="pdf-result-info">
+          <div class="pdf-result-name" id="pdfMergeResultName">merged.pdf</div>
+          <div class="pdf-result-meta" id="pdfMergeResultMeta">—</div>
+        </div>
+        <a class="pdf-result-dl" id="pdfMergeResultDl" href="#" download="merged.pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- SPLIT -->
+    <div class="pdf-section" id="pdf-section-split">
+      <div class="pdf-drop" id="pdfSplitDrop"
+           onclick="document.getElementById('pdfSplitInput').click()"
+           ondragover="pdfDragOver(event,'pdfSplitDrop')"
+           ondragleave="pdfDragLeave(event,'pdfSplitDrop')"
+           ondrop="pdfDropFiles(event,'split')">
+        <div class="pdf-drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="pdf-drop-text"><strong>Drop a PDF here</strong> or tap to select</div>
+        <div class="pdf-drop-hint">One PDF file — select pages to extract</div>
+      </div>
+      <input type="file" id="pdfSplitInput" accept=".pdf,application/pdf" style="display:none" onchange="pdfAddFiles(event,'split')">
+      <div class="pdf-file-list" id="pdfSplitList"></div>
+      <div class="pdf-ctrl-row" id="pdfSplitControls" style="display:none">
+        <div class="pdf-ctrl">
+          <div class="pdf-ctrl-label">Split Mode</div>
+          <select class="pdf-select" id="pdfSplitMode" onchange="pdfSplitModeChange()">
+            <option value="range">Page Range</option>
+            <option value="all">Every Page Separately</option>
+            <option value="first">First N Pages</option>
+            <option value="last">Last N Pages</option>
+          </select>
+        </div>
+        <div class="pdf-ctrl" id="pdfSplitRangeCol">
+          <div class="pdf-ctrl-label">Pages (e.g. 1,3,5-8)</div>
+          <input type="text" class="pdf-input" id="pdfSplitRange" placeholder="1,3,5-8">
+        </div>
+      </div>
+      <div class="pdf-hint" id="pdfSplitHint" style="display:none">
+        Examples: <strong style="color:var(--lime)">1-3</strong> (pages 1 to 3) &nbsp;|&nbsp; <strong style="color:var(--lime)">1,3,5</strong> (specific pages) &nbsp;|&nbsp; <strong style="color:var(--lime)">2-4,7,9-11</strong> (mixed)
+      </div>
+      <div class="pdf-action">
+        <button class="pdf-btn-primary" id="pdfSplitBtn" onclick="pdfSplit()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>
+          <span id="pdfSplitBtnText">Extract Pages</span>
+        </button>
+        <button class="pdf-btn-secondary" onclick="pdfClearFiles('split')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+      <div class="pdf-result" id="pdfSplitResult">
+        <div class="pdf-result-info">
+          <div class="pdf-result-name" id="pdfSplitResultName">split.pdf</div>
+          <div class="pdf-result-meta" id="pdfSplitResultMeta">—</div>
+        </div>
+        <a class="pdf-result-dl" id="pdfSplitResultDl" href="#" download="split.pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- COMPRESS -->
+    <div class="pdf-section" id="pdf-section-compress">
+      <div class="pdf-drop" id="pdfCompressDrop"
+           onclick="document.getElementById('pdfCompressInput').click()"
+           ondragover="pdfDragOver(event,'pdfCompressDrop')"
+           ondragleave="pdfDragLeave(event,'pdfCompressDrop')"
+           ondrop="pdfDropFiles(event,'compress')">
+        <div class="pdf-drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg></div>
+        <div class="pdf-drop-text"><strong>Drop a PDF here</strong> or tap to select</div>
+        <div class="pdf-drop-hint">PDF compression via metadata cleanup and stream optimization</div>
+      </div>
+      <input type="file" id="pdfCompressInput" accept=".pdf,application/pdf" style="display:none" onchange="pdfAddFiles(event,'compress')">
+      <div class="pdf-file-list" id="pdfCompressList"></div>
+      <div id="pdfCompressControls" style="display:none;margin-top:14px;">
+        <div class="pdf-ctrl">
+          <div class="pdf-ctrl-label" style="display:flex;justify-content:space-between">
+            Image Quality (affects embedded images)
+            <span class="pdf-ctrl-val" id="pdfCompressQualVal">72%</span>
+          </div>
+          <input type="range" class="pdf-slider" id="pdfCompressQual" min="20" max="95" value="72"
+                 oninput="document.getElementById('pdfCompressQualVal').textContent=this.value+'%'">
+        </div>
+      </div>
+      <div class="pdf-action">
+        <button class="pdf-btn-primary" id="pdfCompressBtn" onclick="pdfCompress()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/></svg>
+          <span id="pdfCompressBtnText">Compress PDF</span>
+        </button>
+        <button class="pdf-btn-secondary" onclick="pdfClearFiles('compress')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+      <div class="pdf-result" id="pdfCompressResult">
+        <div class="pdf-result-info">
+          <div class="pdf-result-name" id="pdfCompressResultName">compressed.pdf</div>
+          <div class="pdf-result-meta" id="pdfCompressResultMeta">—</div>
+        </div>
+        <a class="pdf-result-dl" id="pdfCompressResultDl" href="#" download="compressed.pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+      </div>
+    </div>
+
+    <!-- IMAGES TO PDF -->
+    <div class="pdf-section" id="pdf-section-img2pdf">
+      <div class="pdf-drop" id="pdfImg2pdfDrop"
+           onclick="document.getElementById('pdfImg2pdfInput').click()"
+           ondragover="pdfDragOver(event,'pdfImg2pdfDrop')"
+           ondragleave="pdfDragLeave(event,'pdfImg2pdfDrop')"
+           ondrop="pdfDropFiles(event,'img2pdf')">
+        <div class="pdf-drop-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg></div>
+        <div class="pdf-drop-text"><strong>Drop images here</strong> or tap to select</div>
+        <div class="pdf-drop-hint">PNG, JPEG, WebP — multiple images, each becomes one page</div>
+      </div>
+      <input type="file" id="pdfImg2pdfInput" accept="image/*" multiple style="display:none" onchange="pdfAddFiles(event,'img2pdf')">
+      <div class="pdf-file-list" id="pdfImg2pdfList"></div>
+      <div class="pdf-ctrl-row" id="pdfImg2pdfControls" style="display:none;margin-top:14px;">
+        <div class="pdf-ctrl">
+          <div class="pdf-ctrl-label">Page Size</div>
+          <select class="pdf-select" id="pdfImg2pdfSize">
+            <option value="A4" selected>A4 (210 x 297 mm)</option>
+            <option value="A3">A3 (297 x 420 mm)</option>
+            <option value="Letter">Letter (8.5 x 11 in)</option>
+            <option value="fit">Fit to Image</option>
+          </select>
+        </div>
+        <div class="pdf-ctrl">
+          <div class="pdf-ctrl-label">Orientation</div>
+          <select class="pdf-select" id="pdfImg2pdfOrient">
+            <option value="portrait" selected>Portrait</option>
+            <option value="landscape">Landscape</option>
+          </select>
+        </div>
+      </div>
+      <div class="pdf-action">
+        <button class="pdf-btn-primary" id="pdfImg2pdfBtn" onclick="pdfImgToPdf()" disabled>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          <span id="pdfImg2pdfBtnText">Convert to PDF</span>
+        </button>
+        <button class="pdf-btn-secondary" onclick="pdfClearFiles('img2pdf')">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/></svg>
+          Clear
+        </button>
+      </div>
+      <div class="pdf-result" id="pdfImg2pdfResult">
+        <div class="pdf-result-info">
+          <div class="pdf-result-name" id="pdfImg2pdfResultName">images.pdf</div>
+          <div class="pdf-result-meta" id="pdfImg2pdfResultMeta">—</div>
+        </div>
+        <a class="pdf-result-dl" id="pdfImg2pdfResultDl" href="#" download="images.pdf">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Download PDF
+        </a>
+      </div>
+    </div>
+
+  </div><!-- /pdf-panel -->
+</div><!-- /pdf-wrapper -->

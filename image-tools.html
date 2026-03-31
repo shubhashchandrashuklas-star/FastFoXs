@@ -1,0 +1,152 @@
+<div class="ic-wrapper">
+  <div class="ic-hero">
+    <div class="ic-hero-kicker">Image Intelligence</div>
+    <h2 class="ic-hero-title">Compress.<br><em>Resize. Export.</em></h2>
+    <p class="ic-hero-sub">Bulk compress images, resize to exact dimensions, add watermarks, convert formats — all in seconds, all local.</p>
+  </div>
+
+  <div class="ic-card">
+    <div class="ic-card-header">
+      <div class="dot"></div><div class="dot"></div><div class="dot"></div>
+      <span class="ic-card-title">Image Tools — Bulk Processing</span>
+    </div>
+
+    <!-- Drop Zone -->
+    <div class="ic-drop" id="icDrop"
+         onclick="document.getElementById('icFileInput').click()"
+         ondragover="icDragOver(event)" ondragleave="icDragLeave(event)" ondrop="icDrop2(event)">
+      <div class="ic-drop-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+          <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+          <polyline points="17 8 12 3 7 8"/>
+          <line x1="12" y1="3" x2="12" y2="15"/>
+        </svg>
+      </div>
+      <div class="ic-drop-text"><strong>Drop images here</strong> or tap to select</div>
+      <div class="ic-drop-hint">PNG, JPEG, WebP, BMP, GIF — multiple files supported</div>
+    </div>
+    <input type="file" id="icFileInput" accept="image/*" multiple onchange="icFilesSelected(event)">
+
+    <!-- Image Grid -->
+    <div class="ic-grid" id="icGrid" style="display:none"></div>
+
+    <!-- Controls -->
+    <div class="ic-controls" id="icControls" style="display:none">
+
+      <!-- Quality Slider -->
+      <div class="ic-ctrl">
+        <div class="ic-ctrl-label">
+          Quality
+          <span class="ic-ctrl-val" id="icQualityVal">82%</span>
+        </div>
+        <input type="range" class="ic-slider" id="icQuality" min="10" max="100" value="82"
+               oninput="document.getElementById('icQualityVal').textContent=this.value+'%'">
+      </div>
+
+      <!-- Format + Resize row -->
+      <div class="ic-control-row">
+        <div class="ic-ctrl">
+          <div class="ic-ctrl-label">Output Format</div>
+          <select class="ic-select" id="icFormat">
+            <option value="jpeg">JPEG — smallest size</option>
+            <option value="png">PNG — lossless</option>
+            <option value="webp" selected>WebP — best ratio</option>
+          </select>
+        </div>
+        <div class="ic-ctrl">
+          <div class="ic-ctrl-label">Resize Mode</div>
+          <select class="ic-select" id="icResizeMode" onchange="icResizeModeChange()">
+            <option value="none">No Resize</option>
+            <option value="percent">By Percentage</option>
+            <option value="pixels">By Pixels (W x H)</option>
+            <option value="maxwidth">Max Width</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Resize inputs (shown conditionally) -->
+      <div class="ic-control-row" id="icResizeInputs" style="display:none">
+        <div class="ic-ctrl">
+          <div class="ic-ctrl-label" id="icResizeLabel1">Width (px)</div>
+          <input type="number" class="ic-input" id="icResizeW" placeholder="e.g. 1280" min="1" max="8000">
+        </div>
+        <div class="ic-ctrl" id="icResizeHeightCol">
+          <div class="ic-ctrl-label">Height (px)</div>
+          <input type="number" class="ic-input" id="icResizeH" placeholder="e.g. 720" min="1" max="8000">
+        </div>
+      </div>
+
+      <!-- Watermark -->
+      <div class="ic-wm-row">
+        <label class="ic-checkbox-row">
+          <input type="checkbox" class="ic-checkbox" id="icWatermarkCheck" onchange="icWmToggle()">
+          <span class="ic-checkbox-label">Add text watermark</span>
+        </label>
+        <div id="icWmInputs" style="display:none">
+          <div class="ic-control-row" style="margin-top:8px">
+            <div class="ic-ctrl">
+              <div class="ic-ctrl-label">Watermark Text</div>
+              <input type="text" class="ic-input" id="icWmText" placeholder="e.g. FoX ©2026" value="FoX">
+            </div>
+            <div class="ic-ctrl">
+              <div class="ic-ctrl-label">
+                Opacity
+                <span class="ic-ctrl-val" id="icWmOpacityVal">40%</span>
+              </div>
+              <input type="range" class="ic-slider" id="icWmOpacity" min="10" max="100" value="40"
+                     oninput="document.getElementById('icWmOpacityVal').textContent=this.value+'%'">
+            </div>
+          </div>
+          <div class="ic-control-row" style="margin-top:8px">
+            <div class="ic-ctrl">
+              <div class="ic-ctrl-label">Position</div>
+              <select class="ic-select" id="icWmPos">
+                <option value="br" selected>Bottom Right</option>
+                <option value="bl">Bottom Left</option>
+                <option value="tr">Top Right</option>
+                <option value="tl">Top Left</option>
+                <option value="center">Center</option>
+              </select>
+            </div>
+            <div class="ic-ctrl">
+              <div class="ic-ctrl-label">
+                Font Size
+                <span class="ic-ctrl-val" id="icWmSizeVal">24px</span>
+              </div>
+              <input type="range" class="ic-slider" id="icWmSize" min="10" max="80" value="24"
+                     oninput="document.getElementById('icWmSizeVal').textContent=this.value+'px'">
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /ic-controls -->
+
+    <!-- Image grid for previews -->
+    <!-- Action Buttons -->
+    <div class="ic-action-bar" id="icActionBar" style="display:none">
+      <button class="ic-btn-primary" id="icCompressBtn" onclick="icCompress()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 11-2.12-9.36L23 10"/>
+        </svg>
+        <span id="icBtnText">Compress All</span>
+      </button>
+      <button class="ic-btn-secondary" onclick="icClearAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14H6L5 6"/>
+          <path d="M10 11v6M14 11v6M9 6V4h6v2"/>
+        </svg>
+        Clear
+      </button>
+    </div>
+
+    <!-- Stats -->
+    <div class="ic-stats" id="icStats" style="display:none">
+      <div class="ic-stat"><div class="ic-stat-val" id="icStatFiles">0</div><div class="ic-stat-label">Images</div></div>
+      <div class="ic-stat"><div class="ic-stat-val" id="icStatOrigSize">—</div><div class="ic-stat-label">Original Size</div></div>
+      <div class="ic-stat"><div class="ic-stat-val lime" id="icStatNewSize">—</div><div class="ic-stat-label">Compressed</div></div>
+      <div class="ic-stat"><div class="ic-stat-val lime" id="icStatSaved">—</div><div class="ic-stat-label">Saved</div></div>
+    </div>
+  </div><!-- /ic-card -->
+</div><!-- /ic-wrapper -->
